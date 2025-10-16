@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='default.css') }}">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <div id="container">
+        <div id="logo">Vehicle: {{ vehicle.registration_number }}</div>
+        <div id="form" style="text-align:left; font-size:16px;">
+            <a class="button button2" href="{{ url_for('logistics.logistics_index') }}">Back to Logistics</a>
+            <div style="margin-top: 10px;">
+                <strong>Make/Model:</strong> {{ vehicle.make }} / {{ vehicle.model }}<br/>
+                <strong>Year:</strong> {{ vehicle.year or '—' }}<br/>
+                <strong>Capacity:</strong> {{ vehicle.capacity or '—' }}<br/>
+                <strong>Owner:</strong> {{ vehicle.owner_name or '—' }}<br/>
+                <strong>Status:</strong> {{ vehicle.status or '—' }}
+            </div>
+        </div>
+
+        <div id="results" style="font-size:16px;">
+            <h3>Latest Location</h3>
+            {% if latest_location %}
+                <div>
+                    <span><strong>Time:</strong> {{ latest_location.timestamp }}</span> |
+                    <span><strong>Lat:</strong> {{ latest_location.latitude }}</span> |
+                    <span><strong>Lng:</strong> {{ latest_location.longitude }}</span> |
+                    <span><strong>Speed:</strong> {{ latest_location.speed_kmph or '—' }}</span>
+                </div>
+            {% else %}
+                <div>No location yet.</div>
+            {% endif %}
+
+            <form action="{{ url_for('logistics.add_location_form', vehicle_id=vehicle.id) }}" method="post" style="margin-top:10px;">
+                <input type="number" step="any" name="latitude" placeholder="Latitude" required />
+                <input type="number" step="any" name="longitude" placeholder="Longitude" required />
+                <input type="number" step="any" name="speed_kmph" placeholder="Speed (km/h)" />
+                <input type="number" step="any" name="heading" placeholder="Heading (deg)" />
+                <button class="button button1" type="submit">Add Location</button>
+            </form>
+
+            <h3>Insurance</h3>
+            {% if insurance_policies %}
+            <ul>
+                {% for p in insurance_policies %}
+                <li>
+                    {{ p.provider }} - {{ p.policy_number }} | {{ p.start_date }} → {{ p.end_date }} | {{ p.status or '—' }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                <div>No insurance policies.</div>
+            {% endif %}
+            <form action="{{ url_for('logistics.add_insurance_form', vehicle_id=vehicle.id) }}" method="post">
+                <input type="text" name="provider" placeholder="Provider" required />
+                <input type="text" name="policy_number" placeholder="Policy Number" required />
+                <input type="date" name="start_date" required />
+                <input type="date" name="end_date" required />
+                <input type="text" name="coverage_type" placeholder="Coverage Type" />
+                <input type="number" step="any" name="premium_amount" placeholder="Premium" />
+                <input type="text" name="status" placeholder="Status" />
+                <button class="button button1" type="submit">Add Policy</button>
+            </form>
+
+            <h3>Fitness Certificates</h3>
+            {% if fitness_list %}
+            <ul>
+                {% for f in fitness_list %}
+                <li>
+                    {{ f.certificate_number }} | {{ f.valid_from }} → {{ f.valid_to }} {% if f.inspected_on %}| inspected {{ f.inspected_on }}{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                <div>No fitness certificates.</div>
+            {% endif %}
+            <form action="{{ url_for('logistics.add_fitness_form', vehicle_id=vehicle.id) }}" method="post">
+                <input type="text" name="certificate_number" placeholder="Certificate Number" required />
+                <input type="date" name="valid_from" required />
+                <input type="date" name="valid_to" required />
+                <input type="date" name="inspected_on" />
+                <button class="button button1" type="submit">Add Fitness</button>
+            </form>
+
+            <h3>Maintenance</h3>
+            {% if maintenance_list %}
+            <ul>
+                {% for m in maintenance_list %}
+                <li>
+                    {{ m.service_date }} | {{ m.odometer_km or '—' }} km | {{ m.service_center or '—' }} | {{ m.cost or '—' }}
+                    <div>{{ m.description or '' }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                <div>No maintenance records.</div>
+            {% endif %}
+            <form action="{{ url_for('logistics.add_maintenance_form', vehicle_id=vehicle.id) }}" method="post">
+                <input type="date" name="service_date" required />
+                <input type="number" name="odometer_km" placeholder="Odometer (km)" />
+                <input type="text" name="service_center" placeholder="Service Center" />
+                <input type="number" step="any" name="cost" placeholder="Cost" />
+                <input type="text" name="description" placeholder="Description" style="width:300px;" />
+                <button class="button button1" type="submit">Add Maintenance</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
