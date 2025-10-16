@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='default.css') }}">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <div id="container">
+        <div id="logo">Logistics</div>
+        <div id="form">
+            <a class="button button1" href="{{ url_for('logistics.new_vehicle_form') }}">Add Vehicle</a>
+            <a class="button button2" href="{{ url_for('index') }}">Back to Home</a>
+        </div>
+        <div id="results">
+            {% if vehicles %}
+                <table style="margin:0 auto; font-size:16px; width:80%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; padding: 8px; border-bottom: 1px solid #ddd;">Reg Number</th>
+                            <th style="text-align:left; padding: 8px; border-bottom: 1px solid #ddd;">Make</th>
+                            <th style="text-align:left; padding: 8px; border-bottom: 1px solid #ddd;">Model</th>
+                            <th style="text-align:left; padding: 8px; border-bottom: 1px solid #ddd;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in vehicles %}
+                        <tr>
+                            <td style="padding: 8px; border-bottom: 1px solid #eee;"><a href="{{ url_for('logistics.vehicle_detail', vehicle_id=v.id) }}">{{ v.registration_number }}</a></td>
+                            <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ v.make }}</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ v.model }}</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ v.status or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No vehicles yet. Click "Add Vehicle" to create one.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

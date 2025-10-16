@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='default.css') }}">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <div id="container">
+        <div id="logo">Add Vehicle</div>
+        <div id="form">
+            {% if error %}
+            <div style="color:#f44336; margin-bottom: 10px;">{{ error }}</div>
+            {% endif %}
+            <form action="{{ url_for('logistics.create_vehicle_form') }}" method="post" style="text-align:left; font-size:16px;">
+                <label>Registration Number</label><br/>
+                <input type="text" name="registration_number" required style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Make</label><br/>
+                <input type="text" name="make" required style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Model</label><br/>
+                <input type="text" name="model" required style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Year</label><br/>
+                <input type="number" name="year" style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Capacity</label><br/>
+                <input type="number" name="capacity" style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Owner Name</label><br/>
+                <input type="text" name="owner_name" style="width:100%; padding:8px;"/><br/><br/>
+
+                <label>Status</label><br/>
+                <input type="text" name="status" value="Active" style="width:100%; padding:8px;"/><br/><br/>
+
+                <button class="button button1" type="submit">Create Vehicle</button>
+                <a class="button button2" href="{{ url_for('logistics.logistics_index') }}">Cancel</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
