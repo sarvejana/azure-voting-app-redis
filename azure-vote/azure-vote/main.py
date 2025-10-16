@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template
+from flask import Flask, request, render_template, abort
 import os
 import random
 import redis
@@ -53,36 +53,42 @@ def index():
 
     if request.method == 'GET':
 
-        # Get current values
-        vote1 = r.get(button1).decode('utf-8')
-        vote2 = r.get(button2).decode('utf-8')            
+        # Get current values (single round-trip)
+        vote1_bytes, vote2_bytes = r.mget([button1, button2])
+        vote1 = vote1_bytes.decode('utf-8')
+        vote2 = vote2_bytes.decode('utf-8')            
 
         # Return index with values
         return render_template("index.html", value1=int(vote1), value2=int(vote2), button1=button1, button2=button2, title=title)
 
     elif request.method == 'POST':
 
-        if request.form['vote'] == 'reset':
-            
-            # Empty table and return results
-            r.set(button1,0)
-            r.set(button2,0)
-            vote1 = r.get(button1).decode('utf-8')
-            vote2 = r.get(button2).decode('utf-8')
-            return render_template("index.html", value1=int(vote1), value2=int(vote2), button1=button1, button2=button2, title=title)
-        
-        else:
+        vote = request.form.get('vote', '')
 
-            # Insert vote result into DB
-            vote = request.form['vote']
-            r.incr(vote,1)
-            
-            # Get current values
-            vote1 = r.get(button1).decode('utf-8')
-            vote2 = r.get(button2).decode('utf-8')  
-                
-            # Return results
+        if vote == 'reset':
+            # Empty table and return results (use pipeline to minimize round-trips)
+            pipeline = r.pipeline()
+            pipeline.set(button1, 0)
+            pipeline.set(button2, 0)
+            pipeline.mget([button1, button2])
+            _, _, values = pipeline.execute()
+            vote1 = values[0].decode('utf-8')
+            vote2 = values[1].decode('utf-8')
             return render_template("index.html", value1=int(vote1), value2=int(vote2), button1=button1, button2=button2, title=title)
+
+        if vote not in (button1, button2):
+            abort(400, description='Invalid vote option')
+
+        # Insert vote result and fetch current values in a single pipeline
+        pipeline = r.pipeline()
+        pipeline.incr(vote, 1)
+        pipeline.mget([button1, button2])
+        _, values = pipeline.execute()
+        vote1 = values[0].decode('utf-8')
+        vote2 = values[1].decode('utf-8')
+
+        # Return results
+        return render_template("index.html", value1=int(vote1), value2=int(vote2), button1=button1, button2=button2, title=title)
 
 if __name__ == "__main__":
     app.run()

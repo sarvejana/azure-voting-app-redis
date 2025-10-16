@@ -24,7 +24,7 @@ div#logo {
     /*border-bottom: 1px solid black;*/   
 }
 
-div#form {
+div#form-container {
     padding: 20px;
     padding-right: 20px;
     padding-top: 20px;
